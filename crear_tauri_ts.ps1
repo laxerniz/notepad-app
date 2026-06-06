@@ -1,0 +1,61 @@
+$p = "C:\Users\KayZen\Downloads\notepad-app\src\lib\tauri.ts"
+New-Item -ItemType Directory -Force -Path "C:\Users\KayZen\Downloads\notepad-app\src\lib" | Out-Null
+$content = @"
+import { invoke } from "@tauri-apps/api/core";
+import { open as openDialog, save as saveDialog } from "@tauri-apps/plugin-dialog";
+
+export interface FileContent {
+  content: string;
+  file_path: string;
+  file_name: string;
+}
+
+export interface CommandResult {
+  success: boolean;
+  message: string;
+}
+
+const FILE_FILTERS = [
+  {
+    name: "Todos los archivos soportados",
+    extensions: ["txt","md","json","csv","log","rs","js","ts","html","css","xml","yaml","toml"],
+  },
+  { name: "Texto", extensions: ["txt"] },
+  { name: "Markdown", extensions: ["md"] },
+  { name: "Todos los archivos", extensions: ["*"] },
+];
+
+export async function openFileDialog(): Promise<string | null> {
+  const selected = await openDialog({ multiple: false, filters: FILE_FILTERS });
+  if (typeof selected === "string") return selected;
+  return null;
+}
+
+export async function saveFileDialog(defaultName = "sin-titulo.txt"): Promise<string | null> {
+  const path = await saveDialog({ defaultPath: defaultName, filters: FILE_FILTERS });
+  return path ?? null;
+}
+
+export async function cmdNewFile(): Promise<CommandResult> {
+  return invoke<CommandResult>("new_file");
+}
+
+export async function cmdOpenFile(path: string): Promise<FileContent> {
+  return invoke<FileContent>("open_file", { path });
+}
+
+export async function cmdSaveFile(content: string): Promise<CommandResult> {
+  return invoke<CommandResult>("save_file", { content });
+}
+
+export async function cmdSaveFileAs(path: string, content: string): Promise<CommandResult> {
+  return invoke<CommandResult>("save_file_as", { path, content });
+}
+
+export async function cmdUpdateBuffer(content: string): Promise<void> {
+  await invoke<CommandResult>("update_buffer", { content });
+}
+"@
+[System.IO.File]::WriteAllText($p, $content, [System.Text.UTF8Encoding]::new($false))
+Write-Host "tauri.ts creado OK"
+Get-Content $p -TotalCount 2
