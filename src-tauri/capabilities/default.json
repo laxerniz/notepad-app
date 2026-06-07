@@ -1,0 +1,14 @@
+{
+  "": "https://schema.tauri.app/config/2",
+  "identifier": "default",
+  "description": "Permisos por defecto para el Bloc de Notas",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "dialog:allow-open",
+    "dialog:allow-save",
+    "fs:allow-read-text-file",
+    "fs:allow-write-text-file",
+    "fs:allow-exists"
+  ]
+}
